@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>안내문 달력</title>
+<meta name="description" content="안내문 사진을 올리면 AI가 글자를 읽어 날짜와 준비물을 뽑고 달력에 넣어 줍니다.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23173f35'/%3E%3Crect x='6' y='9' width='20' height='5' fill='%23ffe14d'/%3E%3Crect x='6' y='18' width='13' height='4' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./" aria-label="안내문 달력 처음으로"><mark>안내문</mark> 달력</a>
+  <button class="link" id="openSaved" type="button">보관함 <b id="savedCount"></b></button>
+</header>
+
+<main>
+  <section id="start">
+    <h1>안내문을 찍으면<br>날짜가 달력에 들어가요</h1>
+    <p class="lead">가정통신문, 공고, 고지서, 단톡방 캡처를 올려 보세요. AI가 글자를 읽고 날짜, 장소, 준비물을 찾아 줍니다.</p>
+
+    <div class="drop" id="drop">
+      <div class="actions">
+        <label class="btn main">사진 고르기<input type="file" id="file" accept="image/*"></label>
+        <label class="btn camera">카메라로 찍기<input type="file" id="camera" accept="image/*" capture="environment"></label>
+        <button class="btn" type="button" id="openText">글 붙여넣기</button>
+      </div>
+      <p class="hint">컴퓨터에서는 사진을 끌어다 놓거나 Ctrl+V로 붙여 넣어도 됩니다.</p>
+      <form id="textForm" hidden>
+        <label for="text">안내 글</label>
+        <textarea id="text" rows="6" placeholder="예) 내일 오후 3시에 학생회의실에서 회의 있습니다"></textarea>
+        <button class="btn main" type="submit">날짜 찾기</button>
+      </form>
+    </div>
+
+    <h2>예시로 해 보기</h2>
+    <div class="samples" id="samples">
+      <button type="button" data-src="samples/1.jpg"><img src="samples/1.jpg" alt=""><span>가정통신문</span></button>
+      <button type="button" data-src="samples/2.jpg"><img src="samples/2.jpg" alt=""><span>단수 안내문 사진</span></button>
+      <button type="button" data-src="samples/3.jpg"><img src="samples/3.jpg" alt=""><span>공모전 포스터</span></button>
+    </div>
+    <p class="privacy">사진은 이 기기 안에서만 읽고 서버로 보내지 않아요. 처음 한 번은 AI 파일(약 33MB)을 받습니다.</p>
+  </section>
+
+  <section id="work" hidden>
+    <div class="paper" id="paper">
+      <div class="canvas" id="canvas"><img id="photo" alt="올린 안내문"><svg id="marks" aria-hidden="true"></svg></div>
+      <div class="status" id="status" role="status"><span id="statusText"></span><progress id="bar" max="1" value="0"></progress></div>
+      <details id="rawBox"><summary>읽은 글 보기·고치기</summary>
+        <textarea id="raw" rows="10" aria-label="읽은 글"></textarea>
+        <button class="btn" type="button" id="reparse">고친 글로 다시 찾기</button>
+      </details>
+    </div>
+    <div class="result" id="result" hidden>
+      <label class="titleLabel" for="title">제목</label>
+      <input id="title" autocomplete="off">
+      <h2>날짜</h2>
+      <ul class="events" id="events"></ul>
+      <button class="link add" type="button" id="addEvent">날짜 직접 추가</button>
+      <div id="infoBox"><h2>챙길 것</h2><dl id="infos"></dl><ul class="todos" id="todos"></ul></div>
+      <div class="save">
+        <button class="btn main" type="button" id="ics">달력에 넣기</button>
+        <button class="btn" type="button" id="keep">보관함에 저장</button>
+        <button class="link" type="button" id="again">다른 안내문 읽기</button>
+      </div>
+      <p class="hint" id="icsHint">달력 파일(.ics)을 받습니다. 파일을 열면 휴대폰이나 컴퓨터 달력에 들어가요. 하루 전 알림도 넣었는데, 달력 앱에 따라 울리지 않을 수 있어요.</p>
+    </div>
+  </section>
+
+  <section id="saved" hidden>
+    <h1>보관함</h1>
+    <p class="lead">저장한 안내문의 다가오는 날짜입니다. 이 기기에만 저장돼요.</p>
+    <ul class="events list" id="savedList"></ul>
+    <button class="btn" type="button" id="closeSaved">안내문 읽으러 가기</button>
+  </section>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<footer>글자 읽기: PaddleOCR 한국어 모델(Apache 2.0), ONNX Runtime Web(MIT). AI가 잘못 읽을 수 있으니 중요한 날짜는 원본과 한 번 더 맞춰 보세요.</footer>
+<script src="extract.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
